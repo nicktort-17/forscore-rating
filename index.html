@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Оценка альбома</title>
+<meta name="claude:search" content="Страница для оценки десяти треков альбома THE STORY OF FORSCORE исполнителя Chisto_kayfarik по 90-балльной системе: четыре критерия и множитель за атмосферу. Открывается фотоальбомом с выбором трека, у каждого трека своя рисованная страница с ползунками из блоков, номинацией и общим баллом. Рейтинг, рецензия, оценочный лист альбома.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Neucha&display=swap" media="print" id="font">
+<style>
+:root{color-scheme:light;--panel:#ece6dc;--ink:#2b2724;--t1:#f7f1e6;--t2:#fff3df;--d1:#b8241b;--d2:#2459a8;--acc:#d9362b;--on:#fff3df;--b:clamp(16px,2.6vh,30px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#1d1a1c;color:var(--ink);font:19px/1.35 Neucha,"Segoe Print","Comic Sans MS",cursive;overflow-x:clip}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px #2b2724}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+#bg{position:fixed;inset:0;overflow:hidden;background:#1d1a1c}
+#bg img{position:absolute;max-width:none}#bgm{transform:scaleX(-1)}#bg{transition:filter .5s}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+
+/* лента треков */
+#rail{position:fixed;z-index:4;left:18px;top:0;bottom:0;width:92px;display:flex;flex-direction:column;justify-content:center;gap:clamp(4px,.9vh,10px)}
+#rail button{position:relative;flex:0 1 auto;height:clamp(40px,7.4vh,62px);min-height:0;padding:4px;border:0;background:#fbf6ea;box-shadow:0 2px 0 #0006,0 0 0 1.5px #2b2724;transition:transform .18s}
+#rail button:nth-child(odd){rotate:-1.3deg}#rail button:nth-child(3n){rotate:1.6deg}
+#rail img{display:block;width:100%;height:100%;object-fit:cover}
+#rail button:hover{transform:translateX(5px)}
+#rail button[aria-current=true]{transform:translateX(14px) scale(1.1);box-shadow:0 0 0 3px var(--acc),0 4px 10px #0008}
+#rail b{position:absolute;right:-9px;bottom:-5px;min-width:30px;padding:1px 5px;background:#b8241b;color:#fff;font-weight:400;font-size:18px;line-height:1.25;border-radius:9px 7px 10px 6px;box-shadow:0 0 0 1.5px #2b2724}
+#rail .home{display:grid;place-items:center;color:#2b2724;font-size:18px;line-height:1}
+
+/* страница оценки */
+#panel{position:relative;z-index:3;margin-left:138px;width:min(1200px,calc(100vw - 158px - 23vw));min-height:100vh;display:grid;align-content:center}
+#sheet{position:relative;padding:calc(var(--b) + clamp(10px,1.8vh,20px))}
+#pc{position:absolute;inset:0;width:100%;height:100%}
+#sheet>*:not(#pc,#alter){position:relative}
+/* Альтер подглядывает из-за края рамки или альбома: видна макушка, изредка глаза */
+#alter{--ux:0;--uy:-1;position:absolute;z-index:-1;width:46px;height:46px;padding:0;border:0;background:none;filter:var(--af);transform:translate(calc(var(--ux)*9px),calc(var(--uy)*9px));animation:peek 19s infinite}
+#alter[data-side=top]{top:0;left:var(--ax)}#alter[data-side=bottom]{--uy:1;bottom:0;left:var(--ax)}#alter[data-side=right]{--ux:1;--uy:0;right:0;top:var(--ax)}
+#alter canvas{display:block;width:100%;height:100%}#alter[data-side=bottom] canvas{rotate:180deg}
+#alter.gone{animation:none;transform:translate(calc(var(--ux)*-6px),calc(var(--uy)*-6px));transition:transform .15s}
+@keyframes peek{0%,70%,84%,100%{transform:translate(calc(var(--ux)*9px),calc(var(--uy)*9px))}72%,82%{transform:translate(calc(var(--ux)*29px),calc(var(--uy)*29px))}}
+/* закладка в альбоме, ведёт на секретную страницу */
+#mark{position:absolute;z-index:2;top:-16px;left:50%;width:46px;height:250px;margin-left:-23px;padding:0 0 22px;border:0;writing-mode:vertical-rl;background:#0b0b0e;color:#f3ead2;font-size:23px;line-height:46px;white-space:nowrap;clip-path:polygon(0 0,100% 0,100% 100%,50% 91%,0 100%);animation:glow 2.4s infinite}
+#mark b{font-weight:400;color:#ff4a3e}#mark:hover{background:#74591a}
+@keyframes glow{50%{color:#ffd84a}}
+#chat{position:fixed;z-index:6;left:138px;bottom:18px;padding:7px 12px;background:#000a;color:#fff;font-size:21px;opacity:0;pointer-events:none;transition:opacity .25s}
+#chat.on{opacity:1}#chat b{font-weight:400;color:#c4a4ff}#chat i{display:block;font-style:normal;color:#ffe14d}
+header{display:grid;grid-template-columns:auto 1fr auto;gap:clamp(14px,1.8vw,28px);align-items:center}
+.cover{width:clamp(96px,17vh,168px);aspect-ratio:1;position:relative;display:block;padding:7px 7px 31px;color:#2b2724;text-decoration:none;transition:transform .15s;background:#fbf6ea;box-shadow:0 0 0 1.6px #2b2724,3px 5px 0 #0004;rotate:-2deg}
+.cover img{display:block;width:100%;height:100%;object-fit:cover}
+.cover:hover{transform:scale(1.05)}.cover:hover span{color:#b8241b}
+.cover span{position:absolute;left:0;right:0;bottom:2px;display:flex;justify-content:center;align-items:center;gap:6px;font-size:21px;line-height:26px}
+.cover svg{width:17px;height:17px;fill:#d9362b;stroke:#2b2724;stroke-width:2.4}
+h1{margin:0;font-weight:400;font-size:1px;line-height:1}
+#title{display:block;width:100%;height:clamp(70px,12.6vh,124px)}
+.artist{margin:clamp(4px,1vh,10px) 0 0;display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 10px;font-size:21px}
+.artist canvas{width:30px;height:30px;flex:none}#where{opacity:.8;margin-left:8px}
+.round{width:46px;height:46px;border:0;background:none;display:grid;place-items:center;align-self:start}
+.round svg{width:30px;height:30px}
+svg{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+section.crit{margin-top:clamp(10px,2vh,22px);padding:clamp(10px,2vh,22px) clamp(14px,1.8vw,28px)}
+#base{display:grid;grid-template-columns:1fr 1fr;gap:clamp(4px,1.3vh,16px) clamp(20px,2.8vw,44px);color:var(--t1)}
+#vibe{color:var(--t2)}
+.row{display:flex;align-items:center;gap:8px;font-size:clamp(20px,2.7vh,25px);line-height:1.15}
+.row output{margin-left:auto;font-size:clamp(28px,4vh,38px);line-height:1}
+.row small{margin-left:auto;font-size:18px;opacity:.85}.row small+output{margin-left:14px}
+.q{flex:none;width:28px;height:28px;padding:0;border:1.6px solid currentColor;border-radius:50% 46% 52% 48%;background:none;font-size:18px;line-height:1;opacity:.75;position:relative}
+.q::after{content:"";position:absolute;inset:-9px}.q:hover{opacity:1}
+.sl{position:relative;height:clamp(50px,7vh,62px)}
+.sl canvas{position:absolute;inset:0;width:100%;height:100%}
+.sl input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:grab;-webkit-appearance:none;appearance:none}
+.sl input:active{cursor:grabbing}
+.sl input::-webkit-slider-thumb{-webkit-appearance:none;width:52px;height:50px}
+.sl input::-moz-range-thumb{width:52px;height:50px;border:0}
+.sl:has(:focus-visible){outline:2.5px dashed currentColor;outline-offset:0}
+footer{margin-top:clamp(10px,2vh,22px);display:grid;grid-template-columns:auto auto auto 1fr auto;align-items:center;gap:clamp(10px,1.4vw,22px)}
+#ok{width:clamp(66px,10vh,92px);aspect-ratio:1;border:0;border-radius:50% 47% 52% 48%;background:var(--on);color:var(--acc);box-shadow:0 0 0 2.4px #2b2724,3px 5px 0 #0005;display:grid;place-items:center;transition:transform .12s}
+#ok:hover{transform:scale(1.05)}#ok:active{transform:translate(2px,4px)}
+#ok svg{width:52%;stroke-width:4}
+#ok[aria-pressed=true]{background:var(--acc);color:var(--on)}
+#total{width:clamp(130px,19vh,190px);height:clamp(84px,13vh,128px)}
+.of{align-self:start;font-size:24px;padding-top:12px}
+#digits{display:flex;gap:14px;align-self:end;font-size:clamp(26px,3.6vh,34px);line-height:1;padding-bottom:10px}
+#nom{height:50px;max-width:250px;width:100%;padding:0 38px 0 14px;font-size:20px;color:var(--ink);border:2px solid var(--ink);border-radius:9px 5px 11px 4px;-webkit-appearance:none;appearance:none;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23999' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M4 7l6 7 6-7'/%3E%3C/svg%3E") no-repeat right 12px center/18px}
+#nom option{background:#fbf6ea;color:#2b2724}
+
+/* подсказка */
+#help{max-width:min(560px,calc(100vw - 32px));max-height:85vh;overflow:auto;padding:26px 30px;border:2px solid #2b2724;background:#fbf6ea;color:#2b2724;box-shadow:6px 8px 0 #0006;font-size:20px;line-height:1.4}
+#help::backdrop{background:#0007}
+#help h2{margin:0 0 10px;font-weight:400;font-size:30px;color:#b8241b}
+#help p,#help ul{margin:0 0 12px}#help ul{padding-left:22px}
+#help .mul{display:grid;grid-template-columns:repeat(5,1fr);gap:6px 12px;margin:0}
+#help .mul span{white-space:nowrap}#help .mul b{font-weight:400;color:#5f3699}
+
+/* фотоальбом */
+#album{position:relative;z-index:3;min-height:100vh;display:grid;place-items:center;padding:clamp(14px,3vh,34px) 16px}
+#book{position:relative;width:min(1800px,100%,158vh);display:grid;grid-template-columns:1fr 1fr;background:#6d472b;padding:14px;box-shadow:0 0 0 2.4px #2b2724,10px 14px 0 #0005;color:#2b2724}
+.page{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,2vh,24px) clamp(12px,1.7vw,30px);padding:clamp(16px,3vh,34px) clamp(14px,2vw,36px);background:linear-gradient(90deg,#f6eedb 86%,#dccfb4)}
+.page+.page{background:linear-gradient(270deg,#f6eedb 86%,#dccfb4);border-left:2px solid #2b2724}
+.ph{position:relative;display:flex;flex-direction:column;padding:9px 9px 5px;border:0;background:#fffdf6;box-shadow:0 0 0 1.5px #2b2724,3px 5px 0 #0003;transition:transform .18s}
+.ph:nth-child(odd){rotate:-1.2deg}.ph:nth-child(3n){rotate:1.4deg}.ph:nth-child(4n){rotate:.7deg}
+.ph:hover{transform:translateY(-5px) scale(1.03);z-index:2}
+.ph::before{content:"";position:absolute;top:-11px;left:50%;width:74px;height:22px;margin-left:-37px;rotate:-2deg;background:#e9d48fd9;box-shadow:0 0 0 1px #2b272455}
+.ph img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.ph span{display:block;padding-top:5px;font-size:clamp(17px,2.3vh,24px);line-height:1.05;color:#8c1f18}
+.ph em{position:absolute;right:-8px;top:-10px;min-width:58px;padding:7px 8px;font-style:normal;font-size:34px;line-height:1;color:#fff;background:#b8241b;border-radius:50% 44% 54% 46%;box-shadow:0 0 0 2px #2b2724;rotate:6deg}
+.ph i{position:absolute;left:-7px;top:18px;padding:3px 9px;font-style:normal;font-size:18px;background:#f2c230;box-shadow:0 0 0 1.5px #2b2724;rotate:-3deg}
+.cell{align-self:center}
+#logo{display:block;width:100%;aspect-ratio:52/28}
+#rail u{position:absolute;left:-6px;top:-5px;min-width:21px;padding:0 4px;text-decoration:none;text-align:center;background:#fbf6ea;color:#2b2724;font-size:17px;line-height:1.2;box-shadow:0 0 0 1.5px #2b2724}
+.cell .by{font-size:clamp(20px,3.2vh,32px);line-height:1;color:#2b45b8}
+.cell p{margin:10px 0 0;font-size:clamp(17px,2.3vh,21px);line-height:1.3}
+#sum{display:grid;gap:clamp(5px,1vh,10px);justify-items:start}
+#sum strong{font-weight:400;font-size:clamp(46px,8vh,84px);line-height:.9;color:#b8241b}#sum strong small{font-size:.38em;color:#2b2724}
+#sum div{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;padding:4px 10px;border:2px solid #2b2724;border-radius:9px 5px 11px 4px;background:#fffdf6;font-size:18px}
+.btn:hover{background:#f2c230}
+
+@media(max-width:1099px){
+  #rail{position:sticky;left:auto;top:0;bottom:auto;width:auto;flex-direction:row;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;gap:12px;padding:12px 16px;background:#1d1a1ccc}
+  #rail button{flex:none;width:80px;height:48px}
+  #rail button:hover{transform:none}#rail button[aria-current=true]{transform:scale(1.08)}
+  #panel{margin:0 auto;width:min(1000px,calc(100% - 24px));min-height:0;padding:14px 0 30px}
+}
+@media(max-width:860px){
+  #p1 .cell,#p1 .ph:nth-child(2){grid-column:1/-1}#logo{max-width:420px}#mark{position:static;grid-column:1/-1;width:auto;height:52px;margin:0;writing-mode:horizontal-tb;clip-path:none;padding:0}
+  #book{width:min(620px,100%);grid-template-columns:1fr}.ph{align-self:start}.page+.page{border-left:0;border-top:2px solid #2b2724}
+}
+@media(max-width:800px){
+  footer{grid-template-columns:auto auto 1fr}#digits{grid-column:1/3;align-self:center;padding:0}#nom{grid-column:1/-1;max-width:none}
+}
+@media(max-width:680px){
+  :root{--b:10px}#chat{left:16px}.artist{flex-wrap:wrap;gap:4px 10px;font-size:19px}#where{margin:0}
+  #base{grid-template-columns:1fr}
+  header{grid-template-columns:auto 1fr;gap:12px}.cover{width:92px;padding:5px 5px 25px}.cover span{font-size:18px;bottom:0}#close{position:absolute!important;right:calc(var(--b) + 2px);top:calc(var(--b) + 2px);z-index:2}
+  #title{height:70px;width:calc(100% - 44px)}[data-t=skit] #title{height:112px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="bg"><img id="bgm" alt=""><img id="bgi" alt=""></div>
+
+<main id="album">
+  <h1 class="vh">THE STORY OF FORSCORE, Chisto_kayfarik: оценка альбома</h1>
+  <div id="book"><div class="page" id="p1"></div><div class="page" id="p2"></div><button id="mark" data-t="10" hidden>LOOPING THE <b>KAYF</b></button></div>
+</main>
+
+<nav id="rail" aria-label="Треки альбома" hidden></nav>
+<main id="panel" hidden>
+  <div id="sheet">
+    <button id="alter" tabindex="-1" aria-hidden="true" hidden><canvas width="96" height="96"></canvas></button>
+    <canvas id="pc" aria-hidden="true"></canvas>
+    <header>
+      <a class="cover" id="watch" target="_blank" rel="noopener"><img id="cover" alt=""><span><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>Визуал</span></a>
+      <div>
+        <h1 id="h1"><canvas id="title" aria-hidden="true"></canvas><span class="vh" id="name"></span></h1>
+        <p class="artist"><canvas id="face" width="72" height="72" aria-hidden="true"></canvas><span id="who"></span><span id="where"></span></p>
+      </div>
+      <button class="round" id="close" aria-label="Закрыть и вернуться к альбому"><svg viewBox="0 0 24 24"><path d="M4 5l16 15M20 4L5 20"/></svg></button>
+    </header>
+    <section class="crit" id="base"></section>
+    <section class="crit" id="vibe"></section>
+    <footer>
+      <button id="ok" aria-pressed="false" aria-label="Поставить оценку"><svg viewBox="0 0 24 24"><path d="M4 13l6 6L21 5"/></svg></button>
+      <canvas id="total" aria-hidden="true"></canvas>
+      <div class="of"><span class="vh" id="say" role="status"></span>/ 90</div>
+      <div id="digits" aria-hidden="true"></div>
+      <select id="nom" aria-label="Номинация"></select>
+    </footer>
+  </div>
+</main>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="chat" role="status"></div>
+<div id="help" popover></div>
+
+<script src="pixels.js"></script>
+<script src="draw.js"></script>
+<script src="themes.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
